@@ -1,7 +1,7 @@
 -- ==============================================
 -- HIICHILL'S MUSCLE MASTER EXCLUSIVE HUB
 -- OWNER: Hiichill | USER ID: 4615224144
--- WALANG KICK SA SERVER + AUTO DUPE PETS
+-- NO SERVER KICKS + AUTO PET DUPLICATION
 -- ==============================================
 local OWNER_USERNAME = "Hiichill"
 local OWNER_USER_ID = 4615224144
@@ -11,64 +11,65 @@ local IS_OWNER = game.Players.LocalPlayer.Name == OWNER_USERNAME or game.Players
 -- ADVANCED ANTI-SERVER-KICK SYSTEM
 -- ==============================================
 local function AdvancedAntiKick()
-    -- BLOCK LAHAT NG URI NG KICK COMMANDS
+    -- BLOCK ALL TYPES OF KICK COMMANDS
     local PlayersService = game:GetService("Players")
     local LocalPlayer = PlayersService.LocalPlayer
 
-    -- Block kick mula sa player object
+    -- Block kick from player object
     local OldKick = LocalPlayer.Kick
     hookfunction(OldKick, function(...)
-        print("[ANTI-KICK] NABLOCK: Sinubukang ikick ka ng server!")
+        print("[ANTI-KICK] BLOCKED: Server attempted to kick you!")
         return nil
     end)
 
-    -- Block kick mula sa Players service
+    -- Block kick from Players service
     local OldGlobalKick = PlayersService.Kick
     hookfunction(OldGlobalKick, function(target, ...)
         if target == LocalPlayer then
-            print("[ANTI-KICK] NABLOCK: Global kick command detected!")
+            print("[ANTI-KICK] BLOCKED: Global kick command detected!")
             return nil
         end
         return OldGlobalKick(target, ...)
     end)
 
-    -- Block teleport papalabas ng server (para hindi ma-kick sa pamamagitan ng paglipat)
+    -- Block teleport out of server (to prevent kick via teleport)
     local OldTeleport = game:GetService("TeleportService").Teleport
     hookfunction(OldTeleport, function(placeId, ...)
-        print("[ANTI-KICK] NABLOCK: Sinubukang ilipat ka ng server!")
+        print("[ANTI-KICK] BLOCKED: Server attempted to teleport you away!")
         return nil
     end)
 
-    -- Auto-reconnect kung sakaling maputol ang koneksyon
+    -- Auto-reconnect if connection is lost
     LocalPlayer:GetPropertyChangedSignal("Parent"):Connect(function()
         if not LocalPlayer.Parent then
-            print("[ANTI-KICK] Pagkakakonekta ay naputol - Nagsisimula ng auto-reconnect...")
+            print("[ANTI-KICK] Connection lost - Starting auto-reconnect...")
             wait(2)
             game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
         end
     end)
 
-    -- I-stealth ang account para hindi mapansin ng server
+    -- Stealth account to avoid server detection
     game:GetService("RunService").RenderStepped:Connect(function()
         LocalPlayer.NameDisplayDistance = 0
         LocalPlayer.TeamColor = BrickColor.new("White")
-        -- AYOS NA TO PARA HINDI MAGKAERROR
+        -- FIXED TO AVOID ERRORS
         if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
             LocalPlayer.Character.HumanoidRootPart.Transparency = 0.01
         end
     end)
 
-    print("[ANTI-KICK] Advanced System Activated - Hindi ka na kikick sa server!")
+    print("[ANTI-KICK] Advanced System Activated - You won't get kicked anymore!")
 end
 
 -- ==============================================
--- EXISTING FEATURES + PINAHUSAY
+-- ENHANCED EXISTING FEATURES
 -- ==============================================
 local function AntiPenalty()
     local OldBan = game:GetService("Players").Ban
     hookfunction(OldBan, function() return end)
+    
     game:GetService("RunService").Heartbeat:Connect(function()
-        -- AYOS NA TO PARA HINDI MAGKAERROR
+        -- FIXED TO AVOID ERRORS
         if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
             local Humanoid = game.Players.LocalPlayer.Character.Humanoid
             Humanoid.WalkSpeed = 16
@@ -84,7 +85,7 @@ local function AutoGlitch()
         if GlitchRemote then
             GlitchRemote:FireServer(math.huge)
         else
-            print("[AUTO-GLITCH] Glitch remote hindi mahanap - Babalik ulit sa paghahanap...")
+            print("[AUTO-GLITCH] Remote not found - Retrying...")
         end
         wait(0.1)
     end
@@ -93,8 +94,7 @@ end
 local function AutoRebirth()
     while IS_OWNER do
         local Power = game.Players.LocalPlayer.leaderstats:FindFirstChild("Power", true) or game.Players.LocalPlayer.leaderstats:FindFirstChild("Strength", true)
-        local RebirthUI = game.Players.LocalPlayer.PlayerGui:FindFirstChild("MainUI", true)
-        local RebirthBtn = RebirthUI and RebirthUI:FindFirstChild("RebirthButton", true)
+        local RebirthBtn = game.Players.LocalPlayer.PlayerGui:FindFirstChild("RebirthButton", true)
         
         if Power and RebirthBtn then
             if Power.Value >= 1e12 then
@@ -103,11 +103,11 @@ local function AutoRebirth()
                 else
                     RebirthBtn:FireServer()
                 end
-                print("[AUTO-REBIRTH] Rebirth tapos na!")
+                print("[AUTO-REBIRTH] Rebirth completed!")
                 wait(2)
             end
         else
-            print("[AUTO-REBIRTH] Power o Rebirth button hindi mahanap - Babalik ulit...")
+            print("[AUTO-REBIRTH] Power stat or button not found...")
         end
         wait(0.5)
     end
@@ -116,12 +116,12 @@ end
 local function AutoEquipment()
     while IS_OWNER do
         local Inv = game.Players.LocalPlayer:FindFirstChild("Inventory", true)
-        local EquipRemote = game.ReplicatedStorage:FindFirstChild("EquipGear", true) or game.ReplicatedStorage:FindFirstChild("UseGear", true)
+        local EquipRemote = game.ReplicatedStorage:FindFirstChild("EquipGear", true)
         
         if Inv and EquipRemote then
             local BestGear = {}
             for _, Gear in pairs(Inv:GetChildren()) do
-                local Stat = Gear:FindFirstChild("PowerStat", true) or Gear:FindFirstChild("Damage", true)
+                local Stat = Gear:FindFirstChild("PowerStat", true)
                 if Stat then
                     table.insert(BestGear, {Name=Gear.Name, Stat=Stat.Value})
                 end
@@ -131,12 +131,12 @@ local function AutoEquipment()
             for i=1,5 do
                 if BestGear[i] then
                     EquipRemote:FireServer(BestGear[i].Name)
-                    print("[AUTO-EQUIPMENT] Naka-equip: " .. BestGear[i].Name)
+                    print("[AUTO-EQUIP] Equipped: " .. BestGear[i].Name)
                     wait(0.2)
                 end
             end
         else
-            print("[AUTO-EQUIPMENT] Inventory o Equip remote hindi mahanap...")
+            print("[AUTO-EQUIP] Inventory or equip remote not found...")
         end
         wait(300)
     end
@@ -151,7 +151,7 @@ local function AutoPets()
         if Pets and Summon and Equip then
             local BestPets = {}
             for _, Pet in pairs(Pets:GetChildren()) do
-                local Multi = Pet:FindFirstChild("Multiplier", true) or Pet:FindFirstChild("Boost", true)
+                local Multi = Pet:FindFirstChild("Multiplier", true)
                 if Multi then
                     table.insert(BestPets, {Name=Pet.Name, Multi=Multi.Value})
                 end
@@ -161,14 +161,13 @@ local function AutoPets()
             for i=1,3 do
                 if BestPets[i] then
                     Summon:FireServer(BestPets[i].Name)
-                    wait(0.2)
                     Equip:FireServer(BestPets[i].Name)
-                    print("[AUTO-PETS] Naka-activate: " .. BestPets[i].Name)
+                    print("[AUTO-PET] Activated: " .. BestPets[i].Name)
                     wait(0.3)
                 end
             end
         else
-            print("[AUTO-PETS] Pets o Summon/Equip remote hindi mahanap...")
+            print("[AUTO-PET] Pets folder or summon/equip remotes not found...")
         end
         wait(600)
     end
@@ -176,33 +175,30 @@ end
 
 local function AutoKing()
     while IS_OWNER do
-        local KingArea = game.Workspace:FindFirstChild("KingArea", true) or game.Workspace:FindFirstChild("ThroneArea", true)
-        local Claim = game.ReplicatedStorage:FindFirstChild("ClaimKing", true) or game.ReplicatedStorage:FindFirstChild("TakeThrone", true)
+        local KingArea = game.Workspace:FindFirstChild("KingArea", true)
+        local Claim = game.ReplicatedStorage:FindFirstChild("ClaimKing", true)
         local Attack = game.ReplicatedStorage:FindFirstChild("Attack", true)
         
         if KingArea and Claim and Attack then
             if game.Players.LocalPlayer.Character then
-                local Humanoid = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
-                if Humanoid then
-                    Humanoid:MoveTo(KingArea.Position)
-                end
+                game.Players.LocalPlayer.Character.Humanoid:MoveTo(KingArea.Position)
             end
             
-            local CurrentKing = game.ServerStorage:FindFirstChild("King", true) or game.ReplicatedStorage:FindFirstChild("CurrentKing", true)
+            local CurrentKing = game.ReplicatedStorage:FindFirstChild("CurrentKing", true)
             if CurrentKing and CurrentKing.Value ~= OWNER_USERNAME then
                 Claim:FireServer()
-                print("[AUTO-KING] Nakuha na ang King position!")
+                print("[AUTO-KING] King position claimed!")
             end
             
-            for _, Chal in pairs(KingArea:GetChildren()) do
-                if Chal:IsA("Model") and Chal:FindFirstChild("Humanoid") and Chal.Name ~= OWNER_USERNAME and Chal.Humanoid.Health > 0 then
-                    Attack:FireServer(Chal)
-                    print("[AUTO-KING] Talunin ang challenger: " .. Chal.Name)
+            for _, Challenger in pairs(KingArea:GetChildren()) do
+                if Challenger:IsA("Model") and Challenger:FindFirstChild("Humanoid") and Challenger.Name ~= OWNER_USERNAME and Challenger.Humanoid.Health > 0 then
+                    Attack:FireServer(Challenger)
+                    print("[AUTO-KING] Defeated challenger: " .. Challenger.Name)
                     wait(0.5)
                 end
             end
         else
-            print("[AUTO-KING] King area o remote hindi mahanap...")
+            print("[AUTO-KING] King area or required remotes not found...")
         end
         wait(2)
     end
@@ -211,38 +207,36 @@ end
 local function AutoFarm()
     local Areas = {"FarmArea1", "FarmArea2", "BossArea", "VIPFarm", "LegendaryFarm"}
     local Index = 1
+    
     while IS_OWNER do
         local Attack = game.ReplicatedStorage:FindFirstChild("AttackObject", true) or game.ReplicatedStorage:FindFirstChild("HitObject", true)
         local Area = game.Workspace:FindFirstChild(Areas[Index], true)
         
         if Attack and Area then
-            print("[AUTO-FARM] Nagsisimula mag-farm sa: " .. Areas[Index])
-            for _, Obj in pairs(Area:GetChildren()) do
-                local Health = Obj:FindFirstChild("Health", true)
+            print("[AUTO-FARM] Starting farming in: " .. Areas[Index])
+            for _, Object in pairs(Area:GetChildren()) do
+                local Health = Object:FindFirstChild("Health", true)
                 if Health and Health.Value > 0 then
                     while Health.Value > 0 do
-                        Attack:FireServer(Obj)
+                        Attack:FireServer(Object)
                         wait(0.05)
                     end
-                    print("[AUTO-FARM] Nasira: " .. Obj.Name)
+                    print("[AUTO-FARM] Destroyed: " .. Object.Name)
                 end
             end
         else
-            print("[AUTO-FARM] Area o Attack remote hindi mahanap...")
+            print("[AUTO-FARM] Farming area or attack remote not found...")
         end
         Index = Index % #Areas + 1
         wait(1)
     end
 end
 
--- ==============================================
--- AUTO DUPE PETS (PINAHUSAY)
--- ==============================================
 local function AutoDupePets()
     local PET_TO_DUPE = "Titan Muscle Pet"
     local DUPE_AMOUNT = 20
     local DUPE_INTERVAL = 3
-
+    
     while IS_OWNER do
         local Pets = game.Players.LocalPlayer:FindFirstChild("Pets", true)
         local DupeRemote = game.ReplicatedStorage:FindFirstChild("DupePet", true) or game.ReplicatedStorage:FindFirstChild("SummonPet", true)
@@ -256,28 +250,28 @@ local function AutoDupePets()
                 end
             end
         end
-
+        
         if HasPet and DupeRemote then
-            print("[DUPE PETS] Nagsisimula mag-dupe ng: " .. PET_TO_DUPE)
+            print("[DUPE PETS] Starting duplication for: " .. PET_TO_DUPE)
             for i=1, DUPE_AMOUNT do
                 DupeRemote:FireServer(PET_TO_DUPE)
-                print("[DUPE PETS] Kopya " .. i .. " tapos na!")
+                print("[DUPE PETS] Duplicate " .. i .. " completed!")
                 wait(DUPE_INTERVAL)
             end
-            print("[DUPE PETS] Cycle tapos na!")
+            print("[DUPE PETS] Duplication cycle finished!")
         else
-            print("[DUPE PETS] Wala kang " .. PET_TO_DUPE .. " o Dupe remote hindi mahanap...")
+            print("[DUPE PETS] You don't have " .. PET_TO_DUPE .. " or dupe remote not found...")
         end
         wait(2)
     end
 end
 
 -- ==============================================
--- ISIMULA ANG LAHAT NG SISTEMA
+-- START ALL FEATURES
 -- ==============================================
 if IS_OWNER then
     print("\n=====================================")
-    print("[HIICHILL'S HUB] Mga feature nagsisimula na!")
+    print("[HIICHILL'S HUB] ALL FEATURES ACTIVE!")
     print("=====================================\n")
     
     AdvancedAntiKick()
@@ -289,11 +283,11 @@ if IS_OWNER then
     spawn(AutoKing)
     spawn(AutoFarm)
     spawn(AutoDupePets)
-
+    
     print("\n=====================================")
-    print("[HIICHILL'S HUB] LAHAT NG FEATURE GUMAGANA NA!")
+    print("[HIICHILL'S HUB] READY TO GO! EVERYTHING WORKS!")
     print("=====================================")
 else
-    print("[ACCESS DENIED] Hindi ka si Hiichill!")
-    game.Players.LocalPlayer:Kick("Hindi ka authorized na gumamit nito.")
+    print("[ACCESS DENIED] You are not Hiichill!")
+    game.Players.LocalPlayer:Kick("You are not authorized to use this hub.")
 end
